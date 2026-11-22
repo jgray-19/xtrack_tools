@@ -58,7 +58,7 @@ def _build_coords_from_action_angle(
                 "alfy": "alfa22",
             }
         )
-        tws_df.set_index("name", inplace=True)
+        tws_df = tws_df.set_index("name")
     else:
         tws_df = tws.copy()
     tws_df.index = [name.upper() for name in tws_df.index]

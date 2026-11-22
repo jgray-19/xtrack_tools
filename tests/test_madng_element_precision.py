@@ -39,7 +39,7 @@ import xpart as xp
 import xtrack as xt
 
 pytest.importorskip("pymadng", reason="pymadng is required for the MAD-NG comparison")
-from pymadng import MAD  # noqa: E402
+from pymadng import MAD
 
 if TYPE_CHECKING:
     from pathlib import Path

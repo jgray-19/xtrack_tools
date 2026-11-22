@@ -7,34 +7,36 @@ name = "xtrack-tools"
 version = "0.0.1"
 description = "Local tools for xtrack/xsuite workflows."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = [
     "numpy",
+    "packaging",
     "pandas",
     "tfs-pandas",
     "turn-by-turn",
-    "xsuite",
-    "xtrack",
-    "xobjects",
-    "xpart",
+    "xsuite>=0.67.2",  # first release pinning xtrack 0.118.6 (mat-kick-mat-exact quads)
 ]
 
 [project.optional-dependencies]
-dev = [
-    "pre-commit",
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "pymadng",
-]
 madng = [
     "pymadng",
 ]
+plot = [
+    "matplotlib",
+]
+dev = [
+    "pre-commit>=4,<5",
+    "ruff>=0.13,<0.14",
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "pymadng",
+    "matplotlib",
+]
 docs = [
-    "sphinx>=7",
-    "sphinx-autodoc-typehints",
-    "sphinx-rtd-theme",
+    "sphinx>=8",
+    "furo>=2025.12.19",
 ]
 
 [tool.setuptools]
@@ -58,47 +60,10 @@ addopts = [
 ]
 
 [tool.ruff]
-exclude = [
-  ".eggs",
-  ".git",
-  ".mypy_cache",
-  ".venv",
-  "_build",
-  "build",
-  "dist",
-]
-target-version = "py310"
 line-length = 100
-indent-width = 4
+target-version = "py311"
+extend-exclude = ["tests/data", "build", "scratch_tmp", ".codex"]
 
 [tool.ruff.lint]
-dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
-ignore = [
-  "E501",
-  "FBT001",
-  "FBT002",
-  "PT019",
-]
-extend-select = [
-    "F",
-    "W",
-    "E",
-    "I",
-    "A",
-    "N",
-    "UP",
-    "C4",
-    "FA",
-    "FBT",
-    "ISC",
-    "BLE",
-    "ICN",
-    "RET",
-    "SIM",
-    "TID",
-    "TC",
-    "PTH",
-    "NPY",
-]
-fixable = ["ALL"]
-unfixable = []
+extend-select = ["I", "B", "UP", "RUF", "TC"]
+ignore = ["E501"]

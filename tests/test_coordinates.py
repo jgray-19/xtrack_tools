@@ -31,7 +31,7 @@ def test_generate_action_angle_coordinates_correct_number(num_tracks: int) -> No
 def test_generate_action_angle_coordinates_actions_span_range() -> None:
     """Test that generated actions cover the specified range."""
     action_range = (1e-6, 1e-4)
-    actions, angles = generate_action_angle_coordinates(5, action_range)
+    actions, _angles = generate_action_angle_coordinates(5, action_range)
 
     assert min(actions) == action_range[0]
     assert max(actions) == action_range[1]
@@ -39,7 +39,7 @@ def test_generate_action_angle_coordinates_actions_span_range() -> None:
 
 def test_generate_action_angle_coordinates_angles_valid_range() -> None:
     """Test that angles are in valid range (0, 2π)."""
-    actions, angles = generate_action_angle_coordinates(10, (1e-6, 1e-4))
+    _actions, angles = generate_action_angle_coordinates(10, (1e-6, 1e-4))
 
     assert all(0 < angle < 2 * np.pi for angle in angles)
 

@@ -7,9 +7,14 @@ Local tools for xtrack/xsuite workflows.
 
 ## Installation
 
+Python 3.11 or newer and `xsuite>=0.67.2` (xtrack 0.118.6 or newer, required for the
+`mat-kick-mat-exact` quadrupole model) are needed.
+
 ```bash
-python -m pip install -e .
+uv sync
 ```
+
+Optional extras: `madng` (pymadng), `plot` (matplotlib, for `plot_kicker_tracking`), `dev`.
 
 ## Usage
 
@@ -73,6 +78,6 @@ pytest
 ## Documentation
 
 ```bash
-python -m pip install -e ".[docs]"
-python -m sphinx -b html docs docs/_build/html
+uv sync --extra docs
+uv run python -m sphinx -b html docs docs/_build/html
 ```

@@ -17,6 +17,7 @@ from .errors import (
     apply_relative_bend_field_errors,
     apply_vertical_quad_misalignment,
 )
+from .line import get_element_s_centre
 from .monitors import (
     get_monitor_names_at_pattern,
     line_to_dataframes,
@@ -31,24 +32,24 @@ from .tracking import (
 )
 
 __all__ = [
+    "apply_relative_bend_field_errors",
+    "apply_vertical_quad_misalignment",
+    "create_initial_conditions",
+    "create_xsuite_environment",
+    "generate_action_angle_coordinates",
+    "get_element_s_centre",
+    "get_kick_plane_category",
+    "get_monitor_names_at_pattern",
+    "initialise_env",
     "insert_ac_dipole",
+    "line_to_dataframes",
+    "process_tracking_data",
     "run_ac_dipole_tracking",
     "run_acd_track",
     "run_acd_twiss",
-    "create_xsuite_environment",
-    "initialise_env",
-    "apply_relative_bend_field_errors",
-    "apply_vertical_quad_misalignment",
-    "get_element_s_position",
-    "get_monitor_names_at_pattern",
-    "line_to_dataframes",
-    "process_tracking_data",
-    "tbt_data_to_dataframes",
-    "xsuite_tws_to_ng",
     "run_tracking",
     "run_tracking_without_ac_dipole",
     "start_tracking_xsuite_batch",
-    "create_initial_conditions",
-    "generate_action_angle_coordinates",
-    "get_kick_plane_category",
+    "tbt_data_to_dataframes",
+    "xsuite_tws_to_ng",
 ]

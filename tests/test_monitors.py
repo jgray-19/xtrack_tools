@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 import pytest
 import tfs
-import xtrack as xt
 
 from xtrack_tools.env import create_xsuite_environment
 from xtrack_tools.line import get_element_s_centre
@@ -20,6 +19,11 @@ from xtrack_tools.monitors import (
     xsuite_tws_to_ng,
 )
 from xtrack_tools.tracking import run_tracking
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import xtrack as xt
 
 
 @pytest.mark.parametrize(("pattern", "expected"), [("bpm.", 4), ("quad.", 4)])
@@ -150,7 +154,7 @@ def test_process_tracking_data_removes_ramp_and_keeps_flattop_turns(test_line: x
 
 def test_replace_thick_monitors_with_thin_markers_raises_on_missing_element(test_line: xt.Line):
     """Test requesting a missing monitor raises ValueError."""
-    with pytest.raises(ValueError, match="Monitor element 'bpm.99' not found"):
+    with pytest.raises(ValueError, match=r"Monitor element 'bpm\.99' not found"):
         replace_thick_monitors_with_thin_markers(test_line.copy(), ["bpm.99"])
 
 

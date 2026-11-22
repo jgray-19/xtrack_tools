@@ -16,16 +16,15 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-# Number of kicks per thick element for the exact (drift-kick-drift) integrator.
-# MAD-NG uses a single exact thick map; xsuite reproduces it by integrating with
-# enough kicks. 64 reaches machine precision per element for LHC-strength quads
-# (see tests/test_madng_element_precision.py); it is *not* a slicing count -- the
-# thick element stays intact and is integrated internally.
+# Kicks per thick element; must equal the MAD-NG nslice for the same integrator.
+# Not a slicing count: the thick element stays intact.
 _DEFAULT_NUM_MULTIPOLE_KICKS = 32
 
-# Element types whose thick body is integrated with the exact drift-kick-drift
-# model. Bends are configured separately (see below).
-_EXACT_THICK_TYPES = ("Quadrupole", "Sextupole", "Octupole", "Multipole")
+# Minimum xtrack providing the quadrupole ``mat-kick-mat-exact`` model.
+_MIN_XTRACK_VERSION = Version("0.118.6")
+
+# Thick types integrated with drift-kick-drift-exact; quadrupoles use mat-kick-mat-exact.
+_EXACT_THICK_TYPES = ("Sextupole", "Octupole", "Multipole")
 
 
 def _numeric_strength(element: xt.BeamElement, attr: str) -> float:
@@ -49,32 +48,32 @@ def _configure_line_models(
     accumulates into a ~5e-7 tune / ~1e-8 orbit difference, largest in the plane
     with the biggest angles (the crossing plane through the triplet).
 
-    Using ``drift-kick-drift-exact`` with the ``yoshida-6`` integrator and enough
-    kicks matches MAD-NG to machine precision per element. Bends already match
-    with ``bend-kick-bend`` (~3e-14); the ``expanded`` / ``drift-kick-drift``
-    bend cores are the paraxial ones and must *not* be used.
+    Quadrupoles use ``mat-kick-mat-exact`` (the MAD-NG quadrupole TKT map);
+    sextupoles, octupoles and multipoles use ``drift-kick-drift-exact``. Both use
+    the ``yoshida-6`` integrator with ``num_multipole_kicks`` equal to the MAD-NG
+    ``nslice``. Bends already match with ``bend-kick-bend`` (~3e-14); the
+    ``expanded`` / ``drift-kick-drift`` bend cores are paraxial and must *not* be used.
 
     Args:
         line: The xsuite line to configure in place.
         num_multipole_kicks: Kicks used to integrate each thick quadrupole /
-            multipole body. Higher is more accurate (and slower); the default
-            reaches machine precision for LHC-strength elements.
+            multipole body; set equal to the MAD-NG ``nslice``.
 
     Raises:
-        RuntimeError: If the installed xtrack is older than 0.105.1.
+        RuntimeError: If the installed xtrack is older than 0.118.6.
         ValueError: If a bend carries non-zero multipole components (it would not
             be reproduced by the pure-dipole ``bend-kick-bend`` configuration).
     """
-    # This only works with xtrack version 0.105.1 or later, which makes the bend-kick-bend model stable even small bending angles.
     xtrack_version = Version(version("xtrack"))
-    if xtrack_version < Version("0.105.1"):
+    if xtrack_version < _MIN_XTRACK_VERSION:
         raise RuntimeError(
-            f"xtrack version 0.105.1 or later is required for stable bend-kick-bend model, found {xtrack_version}"
+            f"xtrack {_MIN_XTRACK_VERSION} or later is required for mat-kick-mat-exact, "
+            f"found {xtrack_version}"
         )
 
     logger.info(
         "Configuring xsuite line '%s' (length %.3f m) to match MAD-NG exact maps "
-        "(bend core=bend-kick-bend, thick core=drift-kick-drift-exact, kicks=%d)",
+        "(bend core=bend-kick-bend, quad core=mat-kick-mat-exact, kicks=%d)",
         getattr(line, "name", "<unnamed>"),
         float(line.get_length()),
         num_multipole_kicks,
@@ -87,6 +86,14 @@ def _configure_line_models(
         num_multipole_kicks=1,
     )
     tt: xt.Table = line.get_table()
+    quads = tt.rows[tt.element_type == "Quadrupole"]
+    if len(quads.name):
+        line.set(
+            quads,
+            model="mat-kick-mat-exact",
+            integrator="yoshida-6",
+            num_multipole_kicks=num_multipole_kicks,
+        )
     for element_type in _EXACT_THICK_TYPES:
         rows = tt.rows[tt.element_type == element_type]
         if len(rows.name):
@@ -124,9 +131,7 @@ def create_xsuite_environment(
     unless ``rerun_madx`` is set to ``True``.
 
     Args:
-        beam: LHC beam number to resolve the default sequence file, if
-            ``sequence_file`` is not provided.
-        sequence_file: Path to a MAD-X sequence file. Required if ``beam`` is not set.
+        sequence_file: Path to a MAD-X sequence file.
         kinetic_energy: Beam kinetic energy in GeV used to set the particle reference.
         seq_name: Sequence name inside the environment; defaults to the file stem.
         rerun_madx: Force regeneration of the JSON cache by rerunning MAD-X.
@@ -136,7 +141,7 @@ def create_xsuite_environment(
         The loaded ``xt.Environment`` with particle reference set.
 
     Raises:
-        ValueError: If neither ``beam`` nor ``sequence_file`` is provided.
+        ValueError: If ``sequence_file`` is not provided.
         FileNotFoundError: If the sequence file is missing when regeneration is needed.
     """
     if sequence_file is None:
@@ -237,7 +242,6 @@ def initialise_env(
         magnet_strengths: Mapping of element variable names to strengths, such as
             ``mqy.b5l2.b1.k1``.
         corrector_table: TFS table with corrector settings.
-        beam: LHC beam number to resolve the default sequence file.
         sequence_file: Path to the MAD-X sequence file.
         kinetic_energy: Beam kinetic energy in GeV.
         seq_name: Sequence name inside the environment.

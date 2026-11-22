@@ -81,14 +81,14 @@ def test_insert_ac_dipole(test_line: xt.Line, twiss_table: xt.TwissTable):
     pd_twiss = new_twiss.to_pandas()
     pd_twiss = pd_twiss[pd_twiss["name"] != acdh_name]
     pd_twiss = pd_twiss[pd_twiss["name"] != acdv_name]
-    pd_twiss.reset_index(drop=True, inplace=True)
+    pd_twiss = pd_twiss.reset_index(drop=True)
 
     pd.testing.assert_frame_equal(twiss_table.to_pandas(), pd_twiss, check_exact=False, rtol=1e-10)
 
 
 def test_get_element_s_position_raises_for_missing_element(test_line: xt.Line):
     """Test requesting an unknown element position raises ValueError."""
-    with pytest.raises(ValueError, match="Element 'missing.bpm' not found in the line."):
+    with pytest.raises(ValueError, match=r"Element 'missing\.bpm' not found in the line\."):
         get_element_s_centre(test_line, "missing.bpm")
 
 

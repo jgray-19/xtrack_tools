@@ -76,7 +76,7 @@ def test_psb_kicker_off_momentum_rides_closed_orbit_before_kick(tmp_path: Path):
         bpm_pattern=r"(?i)br3\.bpm.*",
         delta_p=delta_p,
     )
-    co_x = dict(zip([str(n).upper() for n in tws.name], tws.x))
+    co_x = dict(zip([str(n).upper() for n in tws.name], tws.x, strict=False))
     pre = df[df["turn"] <= kick_turn]
     assert not pre.empty
     residual = pre["x"].to_numpy() - pre["name"].str.upper().map(co_x).to_numpy()

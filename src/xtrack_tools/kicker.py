@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 KickPlane = Literal["horizontal", "vertical", "diagonal"]
 
+_KICK_SAMPLES = [0.0, 1.0, 1.0, 0.0, 0.0]
+
 
 def _knl_ksl(kick_strength: float, plane: KickPlane) -> tuple[float, float]:
     if plane == "horizontal":
@@ -40,14 +42,13 @@ def _insert_exciter_at(
     frev: float,
     start_turn: int,
 ) -> None:
-    """Insert an ``xt.Exciter`` with a single sample at position s."""
-    # Let xtrack derive the duration from the single provided sample. Passing a
-    # sub-sample duration truncates nduration to zero and disables the kick.
+    """Insert an ``xt.Exciter`` that fires once on ``start_turn`` at position s."""
+    # Kick turn lands on sample 1 or 2 (zeta sign cannot skip it); adjacent turns on 0 or 3.
     exciter = xt.Exciter(
-        samples=[1.0],
-        sampling_frequency=frev,
+        samples=_KICK_SAMPLES,
+        sampling_frequency=2.0 * frev,
         frev=frev,
-        start_turn=start_turn,
+        start_turn=start_turn - 1,
         knl=[knl],
         ksl=[ksl],
     )
@@ -126,7 +127,7 @@ def plot_kicker_tracking(
     # In the unrolled axis this is at s_kicker + kick_turn * circumference.
     s_kick_lin = (s_kicker + kick_turn * circumference) / 1e3
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 5), sharex=True)
+    _fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 5), sharex=True)
     ax1.plot(plot_df["s_lin"] / 1e3, plot_df["x"] * 1e3, marker="o", ms=4, lw=1, label="tracked")
     ax1.plot(
         co_s_lin[order] / 1e3, co_x[order] * 1e3, ls="--", lw=1, color="gray", label="closed orbit"

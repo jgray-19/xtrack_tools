@@ -63,3 +63,5 @@ Thumbs.db
 
 # Sphinx build artifacts
 docs/_build/
+.codex/
+tests/data/sequences/*.json
