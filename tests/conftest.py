@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
 import tfs
 import xpart as xp
 import xtrack as xt
+
+os.environ.setdefault("MPLBACKEND", "Agg")
 
 
 @pytest.fixture
