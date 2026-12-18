@@ -36,7 +36,9 @@ def _numeric_strength(element: xt.BeamElement, attr: str) -> float:
 
 
 def _configure_line_models(
-    line: xt.Line, num_multipole_kicks: int = _DEFAULT_NUM_MULTIPOLE_KICKS
+    line: xt.Line,
+    num_multipole_kicks: int = _DEFAULT_NUM_MULTIPOLE_KICKS,
+    quadrupole_fringe: bool = False,
 ) -> None:
     """Configure element models so xsuite reproduces MAD-NG's exact thick maps.
 
@@ -58,6 +60,8 @@ def _configure_line_models(
         line: The xsuite line to configure in place.
         num_multipole_kicks: Kicks used to integrate each thick quadrupole /
             multipole body; set equal to the MAD-NG ``nslice``.
+        quadrupole_fringe: Switch on the quadrupole edge fringe; set it when the
+            MAD-NG quadrupoles have ``fringe = mult``.
 
     Raises:
         RuntimeError: If the installed xtrack is older than 0.118.6.
@@ -93,6 +97,8 @@ def _configure_line_models(
             model="mat-kick-mat-exact",
             integrator="yoshida-6",
             num_multipole_kicks=num_multipole_kicks,
+            edge_entry_active=quadrupole_fringe,
+            edge_exit_active=quadrupole_fringe,
         )
     for element_type in _EXACT_THICK_TYPES:
         rows = tt.rows[tt.element_type == element_type]
@@ -123,6 +129,7 @@ def create_xsuite_environment(
     seq_name: str | None = None,
     rerun_madx: bool = False,
     json_file: Path | None = None,
+    quadrupole_fringe: bool = False,
 ) -> xt.Environment:
     """Create or load an xsuite environment for a given MAD-X sequence.
 
@@ -136,6 +143,7 @@ def create_xsuite_environment(
         seq_name: Sequence name inside the environment; defaults to the file stem.
         rerun_madx: Force regeneration of the JSON cache by rerunning MAD-X.
         json_file: Optional path for the cached JSON representation.
+        quadrupole_fringe: Enable the quadrupole edge fringe (MAD-NG ``fringe = mult``).
 
     Returns:
         The loaded ``xt.Environment`` with particle reference set.
@@ -188,7 +196,7 @@ def create_xsuite_environment(
         env[seq_name_lower].particle_ref.energy0 / 1e9,
     )
 
-    _configure_line_models(env[seq_name_lower])
+    _configure_line_models(env[seq_name_lower], quadrupole_fringe=quadrupole_fringe)
 
     return env
 
