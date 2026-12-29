@@ -410,10 +410,10 @@ def run_ac_dipole_tracking(
         driven_tunes,
     )
 
-    placement_s = get_explicit_element_s_centre(line, acd_marker)
     working_line = line.copy()
     if start_marker is not None:
         working_line.cycle(name_first_element=start_marker.lower(), inplace=True)
+    placement_s = get_explicit_element_s_centre(working_line, acd_marker)
     start_elem = working_line.element_names[0]
 
     if tws is None:
