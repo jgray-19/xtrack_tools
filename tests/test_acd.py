@@ -197,6 +197,37 @@ def test_run_ac_dipole_tracking_tracks_one_closed_orbit_particle(test_line: xt.L
     assert np.asarray(monitor.get("y")).shape == (5, 1, 4)
 
 
+def test_run_ac_dipole_tracking_keeps_the_ac_dipole_at_its_marker_in_a_cycled_line() -> None:
+    """A line with source placements, started elsewhere, still has the kicks at the marker."""
+    env = xt.Environment(particle_ref=xt.Particles(mass0=xp.PROTON_MASS_EV, energy0=450e9))
+    env.new("qf", xt.Quadrupole, length=1.0, k1=0.2)
+    env.new("qd", xt.Quadrupole, length=1.0, k1=-0.2)
+    for name in ("bpm.1", "bpm.2", ACD_MARKER_NAME):
+        env.new(name, xt.Marker)
+    placed = {"qf": 2.5, "bpm.1": 3.5, "qd": 5.5, "bpm.2": 6.5, ACD_MARKER_NAME: 7.0}
+    line = env.new_line(length=9.0, components=[env.place(n, at=s) for n, s in placed.items()])
+    assert get_explicit_element_s_centre(line, ACD_MARKER_NAME) is not None
+
+    tracked = run_ac_dipole_tracking(
+        line=line,
+        sequence_name=LHCB1_SEQ_NAME,
+        acd_marker=ACD_MARKER_NAME,
+        ramp_turns=1,
+        flattop_turns=2,
+        driven_tunes=[0.16, 0.18],
+        start_marker="bpm.1",
+        state_markers=True,
+        horizontal_excitation=TEST_EXCITATION,
+        vertical_excitation=TEST_EXCITATION,
+    )
+
+    table = tracked.get_table()
+    assert table.name[0] == "bpm.1"
+    for suffix in ("_before", "_x", "_y", "_after"):
+        s = table["s", f"{ACD_MARKER_NAME}{suffix}"]
+        assert s == pytest.approx(placed[ACD_MARKER_NAME] - placed["bpm.1"], abs=1e-7)
+
+
 def test_acd_excitation_scales_installed_kick(test_line: xt.Line, twiss_table: xt.TwissTable):
     small = run_ac_dipole_tracking(
         line=test_line,
